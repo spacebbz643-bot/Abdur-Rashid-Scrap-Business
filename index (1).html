@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdur Rashid Scrap Business Note</title>
+<style>
+:root{--green:#087443;--red:#b42318;--bg:#f4f7f5;--line:#dce5df}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#18231d}
+header{background:#fff;border-bottom:3px solid var(--green);padding:12px 16px;display:flex;align-items:center;gap:12px}
+header img{width:54px;height:54px;object-fit:contain}h1{font-size:19px;margin:0;color:var(--green)}.sub{font-size:12px;color:#68756d;margin-top:4px}
+main{max-width:1100px;margin:18px auto;padding:0 12px;display:grid;grid-template-columns:260px 1fr;gap:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+button{border:0;border-radius:8px;padding:10px 13px;background:var(--green);color:white;font-weight:600;cursor:pointer}
+button.secondary{background:#e9f1ec;color:#174c34}button.danger{background:var(--red)}button:disabled{opacity:.5}
+input,textarea{width:100%;padding:10px;border:1px solid #cbd6ce;border-radius:8px;font:inherit;margin:5px 0 10px}
+textarea{min-height:85px;resize:vertical}label{font-size:13px;font-weight:600}
+.project{padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:8px;cursor:pointer}
+.project.active{border-color:var(--green);background:#eff8f2}.muted{color:#66736b;font-size:13px}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:6px;align-items:center}
+.row input{min-width:0}.total{font-weight:bold;color:var(--green);text-align:right}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#app{display:none}.hidden{display:none!important}.notice{padding:10px;border-radius:8px;background:#fff4e5;color:#7a4a00;font-size:13px;margin:10px 0}
+@media(max-width:700px){main{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}.row .material{grid-column:1/-1}.row .remove{grid-column:1/-1}.row .total{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+<img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Seal_of_the_Government_of_Bangladesh.svg" alt="বাংলাদেশ সরকারের লোগো" onerror="this.style.display='none'">
+<div><h1>Abdur Rashid Scrap Business Note</h1><div class="sub">ভাঙারি ব্যবসার হিসাব ও নোট</div></div>
+</header>
+<section id="login" class="panel" style="max-width:420px;margin:24px auto">
+<h2>অ্যাডমিন লগইন</h2>
+<p class="muted">আপনার Firebase Email ও Password দিয়ে প্রবেশ করুন।</p>
+<label>ইমেইল</label><input id="email" type="email" autocomplete="username" placeholder="আপনার ইমেইল">
+<label>পাসওয়ার্ড</label><input id="password" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড">
+<button id="loginBtn">লগইন</button><p id="loginMsg" class="muted"></p>
+</section>
+<div id="app">
+<main>
+<aside class="panel">
+<button id="newBtn" style="width:100%">＋ নতুন হিসাব</button>
+<h3>তারিখ অনুযায়ী হিসাব</h3>
+<div id="projectList" class="muted">লোড হচ্ছে...</div>
+<div class="actions"><button class="secondary" id="exportBtn">ব্যাকআপ ডাউনলোড</button><button class="secondary" id="importBtn">ব্যাকআপ আপলোড</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+<button class="danger" id="logoutBtn" style="width:100%;margin-top:12px">লগআউট</button>
+</aside>
+<section class="panel">
+<h2 id="formTitle">নতুন হিসাব</h2>
+<label>হিসাবের নাম</label><input id="projectName" placeholder="যেমন: আজকের মালামালের হিসাব">
+<label>তারিখ</label><input id="projectDate" type="date">
+<h3>মালামালের বিবরণ</h3>
+<div id="items"></div>
+<button class="secondary" id="addItemBtn">＋ মালামাল যোগ করুন</button>
+<label style="display:block;margin-top:15px">অতিরিক্ত নোট</label><textarea id="notes" placeholder="প্রয়োজনীয় কথা লিখুন..."></textarea>
+<div class="total" id="grandTotal">মোট: ৳০</div>
+<div class="actions"><button id="saveBtn">সেভ করুন</button><button class="secondary" id="deleteBtn">মুছে ফেলুন</button></div>
+<p id="status" class="muted"></p>
+</section>
+</main>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyDZ398T2B8b1D-L_EBJ8BmTsTOlwnbUaIk",
+ authDomain:"abdur-rashid-scrap-business.firebaseapp.com",
+ projectId:"abdur-rashid-scrap-business",
+ storageBucket:"abdur-rashid-scrap-business.firebasestorage.app",
+ messagingSenderId:"811952228039",
+ appId:"1:811952228039:web:d47a87b8b1587c8b2d20e2",
+ measurementId:"G-1DBSHV383S"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+let currentUser=null, currentId=null, projects=[];
+const $=id=>document.getElementById(id);
+const path=()=>collection(db,"users",currentUser.uid,"projects");
+const today=()=>new Date().toISOString().slice(0,10);
+function msg(t){$("status").textContent=t}
+function money(n){return "৳"+(Number(n)||0).toLocaleString("en-IN",{maximumFractionDigits:2})}
+function addItem(item={name:"",qty:"",rate:""}) {
+ const div=document.createElement("div");div.className="row";
+ div.innerHTML='<input class="material" placeholder="মালামালের নাম"><input type="number" min="0" step="any" placeholder="পরিমাণ"><input type="number" min="0" step="any" placeholder="দর"><span class="total">৳০</span><button type="button" class="danger remove">×</button>';
+ const inputs=div.querySelectorAll("input");inputs[0].value=item.name||"";inputs[1].value=item.qty??"";inputs[2].value=item.rate??"";
+ const update=()=>{div.querySelector(".total").textContent=money((+inputs[1].value||0)*(+inputs[2].value||0));calc()};
+ inputs.forEach(i=>i.addEventListener("input",update));div.querySelector("button").onclick=()=>{div.remove();calc()};$("items").append(div);update();
+}
+function readItems(){return [...$("items").children].map(d=>{let x=d.querySelectorAll("input");return {name:x[0].value,qty:x[1].value,rate:x[2].value,total:(+x[1].value||0)*(+x[2].value||0)}})}
+function calc(){$("grandTotal").textContent="সর্বমোট: "+money(readItems().reduce((s,x)=>s+x.total,0))}
+function clearForm(){currentId=null;$("formTitle").textContent="নতুন হিসাব";$("projectName").value="";$("projectDate").value=today();$("notes").value="";$("items").innerHTML="";addItem();$("deleteBtn").disabled=true;msg("")}
+async function loadProjects(){
+ $("projectList").textContent="লোড হচ্ছে...";
+ const snap=await getDocs(query(path(),orderBy("date","desc")));projects=snap.docs.map(d=>({id:d.id,...d.data()}));
+ $("projectList").innerHTML="";
+ if(!projects.length){$("projectList").textContent="এখনো কোনো হিসাব নেই";return}
+ projects.forEach(p=>{let d=document.createElement("div");d.className="project"+(p.id===currentId?" active":"");d.innerHTML=`<b>${escapeHtml(p.name||"নামহীন হিসাব")}</b><div class="muted">${p.date||""} · ${money(p.total||0)}</div>`;d.onclick=()=>showProject(p);$("projectList").append(d)})
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showProject(p){currentId=p.id;$("formTitle").textContent="হিসাব সম্পাদনা";$("projectName").value=p.name||"";$("projectDate").value=p.date||today();$("notes").value=p.notes||"";$("items").innerHTML="";(p.items||[]).forEach(addItem);if(!(p.items||[]).length)addItem();$("deleteBtn").disabled=false;loadProjects()}
+async function save(){
+ const data={name:$("projectName").value.trim(),date:$("projectDate").value,notes:$("notes").value,items:readItems(),total:readItems().reduce((s,x)=>s+x.total,0),updatedAt:Date.now()};
+ if(!data.name){msg("হিসাবের নাম লিখুন।");return}
+ try{if(currentId)await setDoc(doc(db,"users",currentUser.uid,"projects",currentId),data);else{let r=await addDoc(path(),data);currentId=r.id}
+ msg("সেভ হয়েছে।");await loadProjects();}catch(e){msg("সেভ হয়নি: "+e.message)}
+}
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent="লগইন হয়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন।"}};
+onAuthStateChanged(auth,async u=>{currentUser=u;$("login").style.display=u?"none":"block";$("app").style.display=u?"block":"none";if(u){clearForm();try{await loadProjects()}catch(e){msg("ডেটা লোড হয়নি: "+e.message)}}});
+$("newBtn").onclick=clearForm;$("addItemBtn").onclick=()=>addItem();$("saveBtn").onclick=save;
+$("deleteBtn").onclick=async()=>{if(!currentId||!confirm("এই হিসাবটি মুছে ফেলবেন?"))return;try{await deleteDoc(doc(db,"users",currentUser.uid,"projects",currentId));clearForm();await loadProjects();msg("মুছে ফেলা হয়েছে।")}catch(e){msg(e.message)}};
+$("logoutBtn").onclick=()=>signOut(auth);
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(projects,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="scrap-business-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const arr=JSON.parse(await f.text());for(const p of arr){const {id,...data}=p;await addDoc(path(),data)}await loadProjects();msg("ব্যাকআপ আপলোড হয়েছে।")}catch(err){msg("ব্যাকআপ ফাইলটি সঠিক নয়: "+err.message)}e.target.value=""};
+clearForm();
+</script>
+</body></html>
