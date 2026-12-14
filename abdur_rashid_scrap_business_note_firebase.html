@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abdur Rashid Scrap Business Note</title>
+<style>
+:root{--red:#b83232;--green:#176b45;--ink:#202a25;--muted:#68756e;--paper:#fffdf8;--line:#e7e4dc;--bg:#f3f6f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:#fff;border-bottom:3px solid var(--green);padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.seal{width:54px;height:54px;object-fit:contain}.brand{min-width:0;flex:1}.brand h1{font-size:18px;margin:0;color:var(--green)}.brand small{color:var(--muted)}
+button,input,textarea{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:650}
+.primary{background:var(--green);color:#fff}.danger{background:#fbe9e9;color:#9d2424}.soft{background:#edf4ef;color:var(--green)}.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}
+#authPanel{max-width:440px;margin:35px auto;padding:22px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px #183a2410}
+#authPanel h2{margin-top:0;color:var(--green)}label{display:block;font-size:14px;font-weight:650;margin:12px 0 5px}
+input,textarea{width:100%;padding:11px;border:1px solid #d8ded8;border-radius:9px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.auth-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#app{display:none}.layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 82px)}
+aside{background:#fff;border-right:1px solid var(--line);padding:16px;min-width:0}
+.sidehead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sidehead h3{margin:0;font-size:16px}.project-list{display:grid;gap:8px}
+.project-item{padding:10px;border:1px solid var(--line);border-radius:10px;text-align:left;background:#fff;color:var(--ink);width:100%}
+.project-item.active{border-color:var(--green);background:#edf5ef}.project-item small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+main{padding:20px;max-width:1050px;width:100%;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.status{font-size:13px;color:var(--muted)}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:16px;box-shadow:0 4px 16px #1c352508}
+.card h2,.card h3{margin:0 0 12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.material{border:1px solid var(--line);padding:13px;border-radius:12px;margin:12px 0;background:#fff}
+.material-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.material-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.total{font-size:23px;color:var(--green);font-weight:800}
+.footer-actions{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}
+#message{padding:10px;border-radius:9px;margin:10px 0;display:none}
+#message.ok{display:block;background:#eaf5ed;color:#155d38}#message.err{display:block;background:#fff0ef;color:#a12424}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.project-list{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:13px}.grid2{grid-template-columns:1fr}.material-fields{grid-template-columns:1fr 1fr}.brand h1{font-size:15px}}
+@media(max-width:420px){.project-list{grid-template-columns:1fr}.material-fields{grid-template-columns:1fr}.seal{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<header>
+<img class="seal" src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Seal_of_the_Government_of_Bangladesh.svg" alt="বাংলাদেশ সরকারের সিল">
+<div class="brand"><h1>Abdur Rashid Scrap Business Note</h1><small>ব্যবসার হিসাব ও প্রজেক্ট নোট</small></div>
+</header>
+
+<section id="authPanel">
+<h2>Firebase অ্যাকাউন্টে প্রবেশ</h2>
+<p class="note">তোমার Firebase Authentication-এ আগে তৈরি করা Email/Password অ্যাকাউন্ট দিয়ে প্রবেশ করো।</p>
+<div id="message"></div>
+<label for="email">ইমেইল</label><input id="email" type="email" autocomplete="username" placeholder="তোমার ইমেইল">
+<label for="password">পাসওয়ার্ড</label><input id="password" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড">
+<div class="auth-actions"><button class="primary" id="loginBtn">লগইন</button></div>
+<p class="note">এই ওয়েবসাইটে লগইন করলে তোমার প্রজেক্টগুলো Firebase Firestore-এ তোমার অ্যাকাউন্টের অধীনে সেভ হবে।</p>
+</section>
+
+<div id="app">
+<div class="layout">
+<aside>
+<div class="sidehead"><h3>📒 আগের প্রজেক্ট</h3><button class="primary" id="newBtn">＋ নতুন</button></div>
+<div id="projectList" class="project-list"></div>
+<p class="note">প্রজেক্টের তালিকা তোমার Firebase অ্যাকাউন্ট থেকে লোড হবে।</p>
+</aside>
+<main>
+<div class="topbar"><div><strong id="welcome">ব্যবসার খাতা</strong><div class="status" id="syncStatus">Firebase সংযোগ হচ্ছে…</div></div><button class="outline" id="logoutBtn">লগআউট</button></div>
+<div id="editor">
+<section class="card">
+<h2>১. প্রজেক্টের তথ্য</h2>
+<div class="grid2">
+<div><label for="projectName">প্রজেক্টের নাম</label><input id="projectName" placeholder="যেমন: আজকের ভাঙারি মাল"></div>
+<div><label for="projectDate">তারিখ</label><input id="projectDate" type="date"></div>
+</div>
+</section>
+<section class="card">
+<div class="sidehead"><h2>২. মালামালের হিসাব</h2><button class="soft" id="addMaterialBtn">＋ মাল যোগ করো</button></div>
+<div id="materials"></div>
+<div class="total">সর্বমোট: ৳ <span id="grandTotal">0.00</span></div>
+</section>
+<section class="card">
+<h2>৩. অতিরিক্ত নোট</h2>
+<textarea id="extraNotes" placeholder="এখানে প্রয়োজনীয় কথা লিখো…"></textarea>
+</section>
+<div class="footer-actions">
+<button class="primary" id="saveBtn">☁️ Firebase-এ সেভ</button>
+<button class="outline" id="deleteBtn">প্রজেক্ট মুছুন</button>
+<button class="outline" id="exportBtn">ব্যাকআপ ডাউনলোড</button>
+<button class="outline" id="importBtn">ব্যাকআপ ফেরত আনুন</button>
+<input class="hidden" id="importFile" type="file" accept="application/json">
+</div>
+<p class="note">তথ্য অনলাইনে সেভ করতে ইন্টারনেট ও Firebase লগইন প্রয়োজন। ব্যাকআপ ফাইল নিরাপদে রেখে দাও।</p>
+</div>
+</main>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDZ398T2B8b1D-L_EBJ8BmTsTOlwnbUaIk",
+  authDomain: "abdur-rashid-scrap-business.firebaseapp.com",
+  projectId: "abdur-rashid-scrap-business",
+  storageBucket: "abdur-rashid-scrap-business.firebasestorage.app",
+  messagingSenderId: "811952228039",
+  appId: "1:811952228039:web:d47a87b8b1587c8b2d20e2",
+  measurementId: "G-1DBSHV383S"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let currentUser = null, projects = [], activeId = null, dirty = false;
+
+function message(text, type="ok"){ $("message").textContent=text; $("message").className=type; }
+function status(text){ $("syncStatus").textContent=text; }
+function makeId(){ return crypto.randomUUID ? crypto.randomUUID() : "p"+Date.now()+Math.random().toString(16).slice(2); }
+function blankProject(){return {id:makeId(),name:"নতুন প্রজেক্ট",date:new Date().toISOString().slice(0,10),materials:[],notes:"",updatedAt:Date.now()};}
+function safeNum(v){const n=Number(v);return Number.isFinite(n)?n:0;}
+function matTotal(m){return safeNum(m.quantity)*safeNum(m.rate);}
+function total(p){return (p.materials||[]).reduce((s,m)=>s+matTotal(m),0);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function getForm(){
+ const materials=[...$("materials").querySelectorAll(".material")].map(el=>({
+  id:el.dataset.id,name:el.querySelector('[data-k="name"]').value,
+  quantity:el.querySelector('[data-k="quantity"]').value,
+  unit:el.querySelector('[data-k="unit"]').value,
+  rate:el.querySelector('[data-k="rate"]').value,
+  description:el.querySelector('[data-k="description"]').value
+ }));
+ return {id:activeId,name:$("projectName").value.trim()||"নামহীন প্রজেক্ট",date:$("projectDate").value||new Date().toISOString().slice(0,10),materials,notes:$("extraNotes").value,updatedAt:Date.now()};
+}
+function renderList(){
+ $("projectList").innerHTML="";
+ [...projects].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(p=>{
+  const b=document.createElement("button");b.className="project-item"+(p.id===activeId?" active":"");
+  b.innerHTML=`${esc(p.name||"নামহীন প্রজেক্ট")}<small>${esc(p.date||"তারিখ নেই")} · ৳ ${total(p).toFixed(2)}</small>`;
+  b.onclick=()=>{if(dirty&&!confirm("তোমার পরিবর্তন সেভ হয়নি। অন্য প্রজেক্ট খুলবে?"))return;loadProject(p.id);};$("projectList").appendChild(b);
+ });
+}
+function renderMaterials(items=[]){
+ $("materials").innerHTML="";
+ items.forEach(m=>addMaterial(m));
+ updateTotal();
+}
+function addMaterial(m={}){
+ const id=m.id||makeId(), el=document.createElement("div");el.className="material";el.dataset.id=id;
+ el.innerHTML=`<div class="material-head"><strong>মালামাল</strong><button class="danger removeMat" type="button">বাদ দাও</button></div>
+ <div class="material-fields">
+ <div><label>মালের নাম</label><input data-k="name" placeholder="যেমন: লোহা" value="${esc(m.name)}"></div>
+ <div><label>পরিমাণ / ওজন</label><input data-k="quantity" type="number" min="0" step="any" placeholder="কেজি/পিস" value="${esc(m.quantity)}"></div>
+ <div><label>একক</label><input data-k="unit" placeholder="কেজি / পিস" value="${esc(m.unit)}"></div>
+ <div><label>প্রতি এককের দাম (৳)</label><input data-k="rate" type="number" min="0" step="any" placeholder="দাম" value="${esc(m.rate)}"></div>
+ <div><label>মোট টাকা (৳)</label><input data-k="lineTotal" readonly value="${matTotal(m).toFixed(2)}"></div>
+ <div><label>বিবরণ</label><input data-k="description" placeholder="অতিরিক্ত তথ্য" value="${esc(m.description)}"></div>
+ </div>`;
+ el.querySelector(".removeMat").onclick=()=>{el.remove();updateTotal();dirty=true;};
+ el.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",()=>{el.querySelector('[data-k="lineTotal"]').value=matTotal({quantity:el.querySelector('[data-k="quantity"]').value,rate:el.querySelector('[data-k="rate"]').value}).toFixed(2);updateTotal();dirty=true;}));
+ $("materials").appendChild(el);
+}
+function updateTotal(){const p=getForm();$("grandTotal").textContent=total(p).toFixed(2);}
+function loadProject(id){
+ const p=projects.find(x=>x.id===id);if(!p)return;activeId=id;
+ $("projectName").value=p.name||"";$("projectDate").value=p.date||"";$("extraNotes").value=p.notes||"";
+ renderMaterials(p.materials||[]);dirty=false;renderList();
+}
+async function refreshProjects(){
+ status("Firebase থেকে প্রজেক্ট লোড হচ্ছে…");
+ const ref=collection(db,"users",currentUser.uid,"projects");
+ const snap=await getDocs(query(ref,orderBy("date","desc")));
+ projects=snap.docs.map(d=>({id:d.id,...d.data()}));
+ if(!projects.length){const p=blankProject();projects=[p];activeId=p.id;await setDoc(doc(db,"users",currentUser.uid,"projects",p.id),p);}
+ else activeId=projects[0].id;
+ renderList();loadProject(activeId);status("☁️ Firebase-এর সঙ্গে সংযুক্ত");
+}
+$("loginBtn").onclick=async()=>{
+ try{message("");await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value); }
+ catch(e){message("লগইন হয়নি: ইমেইল/পাসওয়ার্ড যাচাই করো। ("+e.code+")","err");}
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(user){$("authPanel").style.display="none";$("app").style.display="block";$("welcome").textContent="স্বাগতম · "+(user.email||"ব্যবহারকারী");
+  try{await refreshProjects();}catch(e){status("ডেটা লোড হয়নি: "+e.code);alert("Firestore-এ ডেটা লোড হয়নি। Rules এবং ইন্টারনেট যাচাই করো: "+e.code);}
+ }else{$("app").style.display="none";$("authPanel").style.display="block";status("লগইন করা নেই");}
+});
+$("newBtn").onclick=()=>{
+ if(dirty&&!confirm("আগের পরিবর্তন সেভ হয়নি। নতুন প্রজেক্ট খুলবে?"))return;
+ const p=blankProject();projects.unshift(p);activeId=p.id;loadProject(p.id);dirty=true;
+};
+$("addMaterialBtn").onclick=()=>{addMaterial();dirty=true;};
+["projectName","projectDate","extraNotes"].forEach(id=>$(id).addEventListener("input",()=>dirty=true));
+$("saveBtn").onclick=async()=>{
+ if(!currentUser||!activeId)return;
+ const p=getForm();
+ try{status("সেভ হচ্ছে…");await setDoc(doc(db,"users",currentUser.uid,"projects",p.id),p);
+  projects=projects.filter(x=>x.id!==p.id);projects.push(p);dirty=false;renderList();status("☁️ সফলভাবে Firebase-এ সেভ হয়েছে");}
+ catch(e){status("সেভ হয়নি: "+e.code);alert("সেভ করা যায়নি। Rules যাচাই করো: "+e.code);}
+};
+$("deleteBtn").onclick=async()=>{
+ if(!activeId||!confirm("এই প্রজেক্টটি স্থায়ীভাবে মুছে ফেলবে?"))return;
+ try{await deleteDoc(doc(db,"users",currentUser.uid,"projects",activeId));projects=projects.filter(p=>p.id!==activeId);
+  if(!projects.length){const p=blankProject();projects=[p];await setDoc(doc(db,"users",currentUser.uid,"projects",p.id),p);}
+  loadProject(projects[0].id);status("প্রজেক্ট মুছে ফেলা হয়েছে");}
+ catch(e){alert("মুছতে সমস্যা হয়েছে: "+e.code);}
+};
+$("exportBtn").onclick=()=>{
+ const current=getForm(), all=projects.filter(p=>p.id!==activeId).concat(current);
+ const blob=new Blob([JSON.stringify({app:"Abdur Rashid Scrap Business Note",projects:all},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="scrap-business-backup.json";a.click();URL.revokeObjectURL(a.href);
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const data=JSON.parse(await f.text());if(!Array.isArray(data.projects))throw Error("invalid");
+  for(const p0 of data.projects){const p={...p0,id:p0.id||makeId()};await setDoc(doc(db,"users",currentUser.uid,"projects",p.id),p);}
+  await refreshProjects();alert("ব্যাকআপ Firebase-এ যোগ হয়েছে।");
+ }catch(err){alert("ব্যাকআপ ফাইলটি সঠিক নয় বা ইমপোর্ট করা যায়নি।");}
+ e.target.value="";
+};
+</script>
+</body>
+</html>
